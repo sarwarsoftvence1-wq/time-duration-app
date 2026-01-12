@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Remaining Time Calculator</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f3f3f3;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 12px;
+        width: 350px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    label {
+        font-weight: bold;
+        margin-bottom: 5px;
+        display: block;
+    }
+
+    input, select, button {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0 15px 0;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+    }
+
+    button {
+        background: #17637E;
+        color: white;
+        cursor: pointer;
+        border: none;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #124d62;
+    }
+
+    #result {
+        margin-top: 15px;
+        font-size: 18px;
+        text-align: center;
+        font-weight: bold;
+    }
+    .autor{
+        font-size: 8px;
+        text-align: center;
+        color:gray;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Remaining Time Calculator</h2>
+
+    <label>Select Date</label>
+    <input type="date" id="dateInput">
+
+    <label>Select Time</label>
+    <input type="time" id="timeInput">
+
+    <label>AM / PM</label>
+    <select id="ampmInput">
+        <option value="AM">AM</option>
+        <option value="PM">PM</option>
+    </select>
+
+    <button onclick="calculateTime()">Calculate Remaining Time</button>
+
+    <div id="result"></div>
+    <div>
+        <h5 class="autor">Created by Sarwar</h5>
+    </div>
+</div>
+
+<script>
+function calculateTime() {
+    const date = document.getElementById("dateInput").value;
+    let time = document.getElementById("timeInput").value;
+    const ampm = document.getElementById("ampmInput").value;
+
+    if (!date || !time) {
+        document.getElementById("result").innerHTML = "Please select date and time!";
+        return;
+    }
+
+    // Convert 24hr input to 12hr AM/PM actual value
+    let [hour, minute] = time.split(":").map(Number);
+
+    if (ampm === "PM" && hour < 12) hour += 12;
+    if (ampm === "AM" && hour === 12) hour = 0;
+
+    const target = new Date(`${date}T${hour.toString().padStart(2, '0')}:${minute}:00`);
+    const now = new Date();
+
+    const diff = target - now;
+
+    if (diff <= 0) {
+        document.getElementById("result").innerHTML = "Time already passed!";
+        return;
+    }
+
+    const seconds = Math.floor(diff / 1000);
+    const minutesRem = Math.floor(seconds / 60);
+    const hoursRem = Math.floor(minutesRem / 60);
+    const daysRem = Math.floor(hoursRem / 24);
+
+    const displayHours = hoursRem % 24;
+    const displayMinutes = minutesRem % 60;
+    const displaySeconds = seconds % 60;
+
+    document.getElementById("result").innerHTML = 
+        `${daysRem}d ${displayHours}h ${displayMinutes}m ${displaySeconds}s remaining`;
+}
+</script>
+
+</body>
+</html>
