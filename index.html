@@ -98,42 +98,43 @@
 <script>
 function calculateTime() {
     const date = document.getElementById("dateInput").value;
-    let time = document.getElementById("timeInput").value;
+    const time = document.getElementById("timeInput").value;
     const ampm = document.getElementById("ampmInput").value;
 
     if (!date || !time) {
-        document.getElementById("result").innerHTML = "Please select date and time!";
+        result.innerHTML = "Please select date and time!";
         return;
     }
 
-    // Convert 24hr input to 12hr AM/PM actual value
-    let [hour, minute] = time.split(":").map(Number);
+    let [hour, minute] = time.split(":").map(v => Number(v));
+
+    if (Number.isNaN(hour) || Number.isNaN(minute)) {
+        result.innerHTML = "Invalid time!";
+        return;
+    }
 
     if (ampm === "PM" && hour < 12) hour += 12;
     if (ampm === "AM" && hour === 12) hour = 0;
 
-    const target = new Date(`${date}T${hour.toString().padStart(2, '0')}:${minute}:00`);
-    const now = new Date();
+    const target = new Date(date);
+    target.setHours(hour, minute, 0, 0);
 
+    const now = new Date();
     const diff = target - now;
 
     if (diff <= 0) {
-        document.getElementById("result").innerHTML = "Time already passed!";
+        result.innerHTML = "Time already passed!";
         return;
     }
 
-    const seconds = Math.floor(diff / 1000);
-    const minutesRem = Math.floor(seconds / 60);
-    const hoursRem = Math.floor(minutesRem / 60);
-    const daysRem = Math.floor(hoursRem / 24);
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
 
-    const displayHours = hoursRem % 24;
-    const displayMinutes = minutesRem % 60;
-    const displaySeconds = seconds % 60;
-
-    document.getElementById("result").innerHTML = 
-        `${daysRem}d ${displayHours}h ${displayMinutes}m ${displaySeconds}s remaining`;
+    result.innerHTML = `${days}d ${hours}h ${minutes}m ${seconds}s remaining`;
 }
+
 </script>
 
 </body>
